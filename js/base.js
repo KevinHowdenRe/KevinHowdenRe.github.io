@@ -345,36 +345,6 @@ function initToggles() {
    
 
 
-   
-function setTheme(themeName) {
-    const htmlElement = document.documentElement; 
-	htmlElement.setAttribute('data-theme', themeName);
-	if (themeName==="light"){
-	  console.log("Jour !")
-	  document.getElementById("interrupteur").innerHTML = "☼"
-  }
-  else{
-	  console.log("Nuit !");
-	  console.log(themeName);
-	  document.getElementById("interrupteur").innerHTML = "☾"
-  }
-  }
-
-  
-   
-function switchLight() {
-  const htmlElement = document.documentElement; // cible la balise <html>
-  const currentTheme = htmlElement.getAttribute('data-theme');
-  
-  // Bascule entre 'dark' et 'light'
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
- 
-  setTheme(newTheme);
-
-  localStorage.setItem('theme', newTheme);
-}
-
-
 
 
 /* ---------------------------------------------------------
@@ -388,13 +358,6 @@ function initBaseUI() {
     initNavigation();
     initToggles();
 	
-
-    if (localStorage.getItem('theme')) {
-      setTheme(localStorage.getItem('theme'))
-    } 
-	else {
-      setTheme('dark')
-    }
 
 }
 
