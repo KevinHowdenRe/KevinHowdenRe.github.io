@@ -264,8 +264,8 @@ async function updateAudience() {
 
         } else {
 
-            document.getElementById("workspace_name").innerHTML = "Espace public";
-            document.getElementById("workspace_type").innerHTML = "Demonstration";
+            document.getElementById("workspace_name").innerHTML = "Public workspace";
+            document.getElementById("workspace_type").innerHTML = "Demo";
         }
     }
 }
