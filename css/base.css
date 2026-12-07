@@ -333,6 +333,10 @@ strong {
     color: var(--color-text);
 }
 
+.header-brand:hover {
+    color: var(--color-header-text);
+    background: transparent;
+}
 
 /* ---------------------------------------------------------
    8. GRID
