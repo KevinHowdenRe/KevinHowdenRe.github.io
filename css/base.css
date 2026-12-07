@@ -1085,3 +1085,15 @@ textarea::placeholder {
     }
 
 }
+
+
+
+.header {
+    background: var(--color-header-bg);
+}
+
+.header-brand,
+.header-nav a,
+.header-nav a.active {
+    color: var(--color-header-text);
+}
