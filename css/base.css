@@ -25,8 +25,8 @@
     --color-primary-text: #FFFFFF;
 	
 	/* Header */
-	--color-header-bg: #C4DCFD;
-	--color-header-text: #FFFFFF;
+	--color-header-bg: #173F35;
+	--color-header-text: #FFBF3F;
 	--color-header-accent: #7CE0D3;
 
     /* Backgrounds */
@@ -98,47 +98,7 @@
 
 
 
-/* ---------------------------------------------------------
-   3. DARK THEME
-   --------------------------------------------------------- */
 
-[data-theme="dark"] {
-    color-scheme: dark;
-
-    /* Brand */
-    --color-primary: #7CE0D3;
-    --color-primary-hover: #B0ECE4;
-    --color-primary-text: #173F35;
-
-    /* Backgrounds */
-    --color-bg: #102C27;
-    --color-surface: #173F35;
-    --color-surface-secondary: #225E4F;
-    --color-surface-hover: #338C76;
-
-    /* Text */
-    --color-text: #E3F9F7;
-    --color-text-secondary: #B1E2D7;
-    --color-text-muted: #7CE0D3;
-
-    /* Borders */
-    --color-border: #225E4F;
-    --color-border-strong: #338C76;
-
-    /* Semantic */
-    --color-success: #7CE0D3;
-    --color-warning: #FFBF3F;
-    --color-danger: #FC8D87;
-
-    /* Overlay */
-    --color-overlay: rgba(0, 0, 0, 0.70);
-
-    /* Shadows */
-    --shadow-sm: none;
-    --shadow-md: 0 12px 40px rgba(0, 0, 0, 0.40);
-	
-	--color-header-bg: #9F6B00;
-}
 
 /* ---------------------------------------------------------
    4. RESET
