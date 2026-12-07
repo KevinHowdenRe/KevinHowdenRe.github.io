@@ -25,7 +25,7 @@
     --color-primary-text: #FFFFFF;
 	
 	/* Header */
-	--color-header-bg: #042C62;
+	--color-header-bg: #C4DCFD;
 	--color-header-text: #FFFFFF;
 	--color-header-accent: #7CE0D3;
 
@@ -136,6 +136,8 @@
     /* Shadows */
     --shadow-sm: none;
     --shadow-md: 0 12px 40px rgba(0, 0, 0, 0.40);
+	
+	--color-header-bg: #9F6B00;
 }
 
 /* ---------------------------------------------------------
