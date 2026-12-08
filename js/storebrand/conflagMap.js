@@ -216,7 +216,7 @@
         if (!countryConfig) throw new Error(`Configuration cartographique inconnue : ${country}`);
         MAP_CONFIG.country = country;
         map = L.map("map").setView(countryConfig.center, countryConfig.zoom);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
             maxZoom: 19, attribution: "© OpenStreetMap contributors"
         }).addTo(map);
         policyLayer = L.layerGroup().addTo(map);
