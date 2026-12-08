@@ -224,7 +224,7 @@
 		});
 
 		resizeObserver.observe(document.getElementById("map"));
-        L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
+        L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
             maxZoom: 19, attribution: "© OpenStreetMap contributors"
         }).addTo(map);
         policyLayer = L.layerGroup().addTo(map);
