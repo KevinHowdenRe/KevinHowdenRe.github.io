@@ -227,6 +227,11 @@
         document.querySelector("#mapSearch")?.addEventListener("keydown", event => {
             if (event.key === "Enter") { event.preventDefault(); searchLocation(); }
         });
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				map.invalidateSize();
+			});
+		});
         return map;
     }
 
