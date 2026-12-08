@@ -138,7 +138,46 @@
         );
 
     }
+	// =====================================================
+	// MULTI-SHEET EXCEL
+	// =====================================================
+	async function loadWorkbook(file) {
+		if (!file) {
+			throw new Error("Aucun fichier sélectionné.");
+		}
 
+		const buffer = await file.arrayBuffer();
+		const workbook = XLSX.read(buffer, { type: "array" });
+
+		function getSheet(name) {
+			const worksheet = workbook.Sheets[name];
+
+			if (!worksheet) return null;
+
+			const data = XLSX.utils.sheet_to_json(worksheet, {
+				defval: null
+			});
+
+			return data.map(row => ({
+				...row,
+				...(row.id_policy == null && row.policy_id != null
+					? { id_policy: row.policy_id }
+					: {})
+			}));
+		}
+
+		const portfolio = getSheet("Portfolio");
+
+		if (!portfolio?.length) {
+			throw new Error("L'onglet Portfolio est obligatoire et ne peut pas être vide.");
+		}
+
+		return {
+			portfolio,
+			newBusiness: getSheet("new_business"),
+			accumulations: getSheet("accumulations")
+		};
+	}
 
     // =====================================================
     // VALIDATION
@@ -178,7 +217,8 @@
     // =====================================================
 
     window.FileLoader = {
-        load
+        load,
+		loadWorkbook
     };
 
 })();
