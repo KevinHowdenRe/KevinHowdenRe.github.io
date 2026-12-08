@@ -1,3 +1,16 @@
+// Allow only canonical URL formats
+const path = window.location.pathname;
+const hash = window.location.hash;
+
+const validMainPage = /^\/[a-zA-Z0-9_-]+\.html$/.test(path);
+const validAppPage = /^\/[a-zA-Z0-9_-]+\/app\.html$/.test(path) && /^#[a-zA-Z0-9_-]+$/.test(hash);
+
+if (!validMainPage && !validAppPage) {
+    window.location.replace("/404.html");
+}
+
+
+
 const base_radical = ["articles","solutions","documentation","index"]
 
 
