@@ -216,6 +216,14 @@
         if (!countryConfig) throw new Error(`Configuration cartographique inconnue : ${country}`);
         MAP_CONFIG.country = country;
         map = L.map("map").setView(countryConfig.center, countryConfig.zoom);
+		// Update Leaflet when the injected container changes size
+		const resizeObserver = new ResizeObserver(() => {
+			if (map) {
+				map.invalidateSize();
+			}
+		});
+
+		resizeObserver.observe(document.getElementById("map"));
         L.tileLayer("http://{s}.tile.osm.org/{z}/{x}/{y}.png", {
             maxZoom: 19, attribution: "© OpenStreetMap contributors"
         }).addTo(map);
