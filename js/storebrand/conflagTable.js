@@ -41,19 +41,34 @@
         if (!tbody) return;
 
         const rows = Array.isArray(clusters) ? clusters : [];
+		const showStatus = rows.some(cluster => cluster.status != null);
+		const table = tbody.closest("table");
+		const headerRow = table?.querySelector("thead tr");
+
+		if (headerRow) {
+			headerRow.querySelector(".status-column")?.remove();
+
+			if (showStatus) {
+				const th = document.createElement("th");
+				th.className = "status-column";
+				th.textContent = "Status";
+				headerRow.appendChild(th);
+			}
+}
         const onClusterClick = options.onClusterClick;
         tbody.replaceChildren();
 
         if (!rows.length) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
-            cell.colSpan = 7;
+            cell.colSpan = showStatus ? 8 : 7;
             cell.className = "text-secondary";
             cell.textContent = "Aucun résultat à afficher.";
             row.appendChild(cell);
             tbody.appendChild(row);
         } else {
             for (const cluster of rows) {
+				
                 const row = document.createElement("tr");
                 row.dataset.rank = String(cluster.rank ?? "");
                 const values = [
@@ -70,6 +85,20 @@
                     cell.textContent = value;
                     row.appendChild(cell);
                 }
+				if (showStatus) {
+					const cell = document.createElement("td");
+
+					const labels = {
+						NO_NEW_BUSINESS: "No new business",
+						EXISTING_ACCUMULATION_MEMBERS: "Existing accumulation",
+						ENTIRELY_NEW: "Entirely new"
+					};
+
+					cell.textContent = labels[cluster.status] ?? "—";
+
+					row.appendChild(cell);
+				}
+
                 if (typeof onClusterClick === "function") {
                     row.style.cursor = "pointer";
                     row.addEventListener("click", () => onClusterClick(cluster));

@@ -21,7 +21,7 @@
             { max: Infinity, color: "#dc2626" }
         ],
         countries: {
-            Luxembourg: { center: [49.8153, 6.1296], zoom: 9 },
+            Luxembourg: { center: [49.8153, 6.1296], zoom: 15},
             France: { center: [46.6034, 1.8883], zoom: 6 }
         }
     };
@@ -32,6 +32,7 @@
     let selectionLayer = null;
     let policies = [];
     let clusters = [];
+	let newBusinessIds = new Set();
     let radius = null;
     let onSelectionChange = null;
     let onError = null;
@@ -82,11 +83,25 @@
             const position = L.latLng(lat, lon);
             if (!bounds.contains(position)) continue;
             const color = getColor(policy.SI, MAP_CONFIG.policyColors);
-            L.circleMarker(position, {
-                radius: 4, weight: 1, color, fillColor: color, fillOpacity: 0.7
-            }).bindPopup(createPolicyPopup(policy)).addTo(policyLayer);
-        }
-    }
+
+			const isNewBusiness = newBusinessIds.has(
+				String(policy.id_policy ?? policy.policy_id)
+			);
+
+			L.circleMarker(position, {
+				radius: isNewBusiness ? 6 : 4,
+				weight: isNewBusiness ? 3 : 1,
+				color: isNewBusiness ? "#2563eb" : color,
+				fillColor: color,
+				fillOpacity: 0.7
+			})
+			.bindPopup(
+				createPolicyPopup(policy) +
+				(isNewBusiness ? "<br><strong>New Business</strong>" : "")
+			)
+			.addTo(policyLayer);
+		}
+	}
 
     function refreshClusters() {
         if (!map || !clusterLayer) return;
@@ -98,17 +113,48 @@
             const lat = Number(cluster.center_lat);
             const lon = Number(cluster.center_lon);
             if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-            const color = getColor(cluster.sum_si, MAP_CONFIG.clusterColors);
-            L.circle([lat, lon], {
-                radius, color, weight: 2, fillColor: color, fillOpacity: 0.35
-            }).bindPopup(createClusterPopup(cluster)).addTo(clusterLayer);
+            const color = getColor(
+				cluster.sum_si,
+				MAP_CONFIG.clusterColors
+			);
+
+			let borderColor = color;
+
+			if (cluster.status === "EXISTING_ACCUMULATION_MEMBERS") {
+				borderColor = "#f97316"; // Orange
+			}
+
+			if (cluster.status === "ENTIRELY_NEW") {
+				borderColor = "#9333ea"; // Violet
+			}
+
+			L.circle([lat, lon], {
+				radius,
+				color: borderColor,
+				weight: cluster.status ? 3 : 2,
+				fillColor: color,
+				fillOpacity: 0.35
+			})
+			.bindPopup(
+				createClusterPopup(cluster) +
+				(cluster.status
+					? `<br><strong>Status:</strong> ${cluster.status.replaceAll("_", " ")}`
+					: "")
+			)
+			.addTo(clusterLayer);
         }
     }
 
-    function setPolicies(data = []) {
-        policies = Array.isArray(data) ? data : [];
-        refreshPolicies();
-    }
+    function setPolicies(data = [], newIds = []) {
+		policies = Array.isArray(data) ? data : [];
+
+		newBusinessIds = new Set(
+			[...newIds].map(String)
+		);
+
+		refreshPolicies();
+	}
+
 
     function setClusters(data = [], circleRadius = null) {
         clusters = Array.isArray(data) ? data : [];
@@ -199,6 +245,7 @@
         radius = null;
         policyLayer?.clearLayers();
         clusterLayer?.clearLayers();
+		newBusinessIds.clear();
         clearSelection();
         const pointsInfo = document.querySelector("#mapPointsInfo");
         const clustersInfo = document.querySelector("#mapClustersInfo");
@@ -225,7 +272,7 @@
 
 		resizeObserver.observe(document.getElementById("map"));
         L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19, attribution: "© OpenStreetMap contributors"
+            maxZoom: 17, attribution: "© OpenStreetMap contributors"
         }).addTo(map);
         policyLayer = L.layerGroup().addTo(map);
         clusterLayer = L.layerGroup().addTo(map);

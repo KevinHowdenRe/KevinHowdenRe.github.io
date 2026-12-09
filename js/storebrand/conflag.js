@@ -78,7 +78,7 @@
             }
             resetAll();
             STATE.inputs = inputs;
-            STATE.selectedPolicies = inputs.portfolio.slice();
+            STATE.selectedPolicies = STATE.results.selectedPolicies?.slice() ?? STATE.inputs.portfolio.slice();
             ConflagMap.setPolicies(STATE.selectedPolicies);
             const suffix = inputs.newBusiness
                 ? " | new_business chargé (analyse à venir)" : "";
@@ -221,30 +221,110 @@
     // =====================================================
     // SCENARIOS
     // =====================================================
-    // Step 1 implemented. Steps 2/3 will reuse calculateCircles()
-    // and return the same results shape.
     const SCENARIOS = {
-        portfolio: ({ policies, parameters }) => calculateCircles(policies, parameters)
-        // Future: newBusiness: ({ inputs, parameters }) => ...
-        // Future: compareAccumulations: ({ inputs, parameters }) => ...
-    };
+
+		// STEP 1 : Portfolio only
+		portfolio: ({ policies, parameters }) => {
+			return calculateCircles(policies, parameters);
+		},
+
+		// STEP 2 : Portfolio + New Business
+		newBusiness: ({ inputs, parameters }) => {
+
+			const selection = ConflagZones.selectPolicies(
+				inputs.portfolio,
+				inputs.newBusiness,
+				parameters.radius
+			);
+
+			const results = calculateCircles(
+				selection.policies,
+				parameters
+			);
+
+			return {
+				...results,
+				selectedPolicies: selection.policies,
+				zoneStats: selection.stats
+			};
+		},
+
+		// STEP 3 : Portfolio + New Business + Accumulations
+		comparison: ({ inputs, parameters }) => {
+
+			const results = SCENARIOS.newBusiness({
+				inputs,
+				parameters
+			});
+
+			const analysis = NewConflagAnalysis.analyze(
+				results.clusters,
+				inputs.newBusiness,
+				inputs.accumulations
+			);
+
+			return {
+				...results,
+				clusters: analysis.circles,
+				comparisonSummary: analysis.summary
+			};
+		}
+	};
 
     function getScenario() {
-        // Explicitly keep step 1 as the only active scenario for now.
-        return "portfolio";
-    }
+
+		if (
+			STATE.inputs.newBusiness?.length &&
+			STATE.inputs.accumulations?.length
+		) {
+			return "comparison";
+		}
+
+		if (STATE.inputs.newBusiness?.length) {
+			return "newBusiness";
+		}
+
+		return "portfolio";
+	}
 
     function renderResults() {
-        ConflagTable.render(STATE.results.clusters, {
-            onClusterClick: cluster => ConflagMap.focusCluster(cluster)
-        });
-        ConflagMap.setClusters(STATE.results.clusters, STATE.analysis.parameters?.radius);
-    }
+
+		const scenario = STATE.analysis.scenario;
+
+		// Display table
+		ConflagTable.render(
+			STATE.results.clusters,
+			{
+				onClusterClick: cluster =>
+					ConflagMap.focusCluster(cluster)
+			}
+		);
+
+		// Display policies
+		const newBusinessIds =
+			scenario === "newBusiness" ||
+			scenario === "comparison"
+				? STATE.inputs.newBusiness.map(
+					p => p.id_policy ?? p.policy_id
+				)
+				: [];
+
+		ConflagMap.setPolicies(
+			STATE.selectedPolicies,
+			newBusinessIds
+		);
+
+		// Display accumulation circles
+		ConflagMap.setClusters(
+			STATE.results.clusters,
+			STATE.analysis.parameters?.radius
+		);
+	}
 
     async function runAnalysis() {
         const button = document.querySelector("#btnRun");
         try {
-            if (!STATE.selectedPolicies.length)
+            if (!STATE.inputs.portfolio.length)
                 throw new Error("Chargez un portefeuille avant de lancer l'analyse.");
             const parameters = getAnalysisParameters();
             const scenario = getScenario();
@@ -256,6 +336,12 @@
                 inputs: STATE.inputs,
                 parameters
             });
+			// Update displayed policies for Step 2 and Step 3
+			if (scenario !== "portfolio") {
+
+				STATE.selectedPolicies = results.selectedPolicies;
+
+			} 
             STATE.results = results;
             STATE.analysis = { parameters, lastRunAt: new Date(), scenario };
             if (!STATE.selection.geometry) {
@@ -343,7 +429,7 @@
         if (!clusters.length) return setStatus("Aucun résultat à exporter.", true);
         if (typeof XLSX === "undefined") return setStatus("La bibliothèque Excel n'est pas chargée.", true);
         const portfolioById = new Map();
-        for (const policy of STATE.inputs.portfolio) {
+        for (const policy of STATE.selectedPolicies) {
             const id = String(policy.id_policy ?? "");
             if (id) portfolioById.set(id, policy);
         }
@@ -352,6 +438,11 @@
             (Array.isArray(cluster.ids) ? cluster.ids : []).forEach((policyId, policyIndex) => {
                 exportRows.push({
                     cluster_number: cluster.rank ?? clusterIndex + 1,
+					// Status (Step 3 only)
+					...(cluster.status
+						? { status: cluster.status }
+						: {}),
+
                     cluster_policy_position: policyIndex + 1,
                     cluster_center_lat: cluster.center_lat,
                     cluster_center_lon: cluster.center_lon,
